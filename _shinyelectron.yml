@@ -1,0 +1,16 @@
+app:
+  name: "Library of Happy Moments"
+  slug: "library-of-happy-moments"
+  version: "0.1.0"
+  description: "Create synchrony clips from FaceReader exports and videos"
+
+build:
+  type: "r-shiny"
+  runtime_strategy: "system"
+
+window:
+  width: 1200
+  height: 850
+
+dependencies:
+  auto_detect: false

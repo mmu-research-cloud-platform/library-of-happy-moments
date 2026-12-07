@@ -2,7 +2,28 @@
 
 Install R (4.1+), `facereaderconverter` (tested against 0.4), and the R packages `shiny`, `bslib`, `zip`, `callr`, and `later`. The converter's own dependencies are installed with it. Install FFmpeg **and** FFprobe separately in the project-root `bin/` directories described in [bin/README.md](bin/README.md); the executables are not stored in Git. Their download URLs, hashes, and verification status are in [bin/SOURCES.md](bin/SOURCES.md). Do not distribute a desktop build until GPL/source and codec/patent obligations are reviewed and the Linux/macOS bundles have been tested on their target machines.
 
-Launch from the project root with `shiny::runApp('.')`. For the optional desktop shell, install Node.js and run `npm install` then `npm run desktop` from the same root. Electron uses the Rscript executable on PATH (or `RSCRIPT` environment variable), starts Shiny bound to `127.0.0.1`, and requires the R packages and platform media binaries to be installed separately.
+Launch from the project root with `shiny::runApp('.')`.
+
+## Electron app with shinyelectron
+
+The desktop export uses [shinyelectron](https://github.com/coatless-rpkg/shinyelectron) with its **system** runtime, not the default WebAssembly runtime: video processing requires native R, child processes and FFmpeg. On the build machine, install R 4.5 or newer, Node.js 22.12 or newer, npm 11.5 or newer, the platform build tools listed in the shinyelectron documentation, and:
+
+```r
+install.packages(c("shinyelectron", "renv"))
+shinyelectron::sitrep_shinyelectron()
+```
+
+Install the app's R dependencies and both media tools as above, then from the repository root run:
+
+```sh
+Rscript electron/export-shinyelectron.R
+```
+
+The deployment script checks that the current platform's FFmpeg and FFprobe run and that FFmpeg provides the `libx264` and `aac` encoders. It stops before building if either tool is missing, unusable, or lacks a required encoder. It stages only the app, its configuration, and these media tools before calling `shinyelectron::export()`. Output goes to `build/shinyelectron`; pass a different destination as the sole argument if that directory already exists. The script does not overwrite existing output. shinyelectron builds for the current platform and architecture; build on each target platform. Its generated Electron project and distributables are under the output directory.
+
+The recipient needs R 4.4 or newer with `shiny`, `bslib`, `zip`, `callr`, `later`, and `facereaderconverter` and its dependencies installed in the R installation found by shinyelectron. Install the converter from GitHub as in the README. The selected FFmpeg and FFprobe are copied into the app; the app does not fall back to system media tools. Automatic dependency detection is disabled because `facereaderconverter` is not a CRAN package: install dependencies beforehand rather than relying on automatic first-launch installation. Generated builds are unsigned and are not cleared for distribution. Review the licenses, matching source and notices for all included components and codec/patent obligations before sharing.
+
+The existing custom shell remains available for development with `npm install` and `npm run desktop`; it uses Rscript on PATH or the `RSCRIPT` environment variable. The Windows process below is a separate legacy bundle and release workflow, not a shinyelectron build.
 
 ## Windows x64 bundle
 

@@ -40,7 +40,7 @@ Install **both FFmpeg and FFprobe** from a trusted platform build linked by the 
 shiny::runApp(".")
 ```
 
-See [SETUP.md](SETUP.md) for detailed setup, the optional Electron desktop shell, and the gated Windows release process.
+See [SETUP.md](SETUP.md) for detailed setup, building the Electron desktop app with shinyelectron, and the separate gated Windows release process.
 
 ## Multiple camera views
 
